@@ -1,2 +1,2 @@
-a = "blub blub"
+a = input("blub blub neco tu napis: ")
 print(a)
