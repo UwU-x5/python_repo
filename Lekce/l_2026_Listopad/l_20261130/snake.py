@@ -10,8 +10,8 @@ FOOD_COLOR = (243, 139, 168)
 TEXT_COLOR = (205, 214, 244)
 bg_color = (30, 10, 30)
 BAR_COLOR = (24, 24, 37)
-body_color = (0, 255, 0)
-head_color = (0, 200, 0)
+body_color = (200, 0, 0)
+head_color = (220, 0, 0)
 
 class SnakeGame:
     def __init__(self) -> None:
@@ -92,6 +92,22 @@ class SnakeGame:
             self.score += 1
             if self.score > self.best_score:
                 self.best_score = self.score
+            body_red = 200 + random.randint(-5, 5) * self.score
+            head_red = 220 + random.randint(-5, 5) * self.score
+            body_blue = 200 + random.randint(-5, 5) * self.score
+            head_blue = 220 + random.randint(-5, 5) * self.score
+            body_green = 200 + random.randint(-5, 5) * self.score
+            head_green = 220 + random.randint(-5, 5) * self.score
+            snake_random = random.randint(0, self.best_score)
+            if snake_random == 5:
+                self.body_color = (max(0, min(255, body_red)), 0, 0)
+                self.head_color = (max(0, min(255, head_red)), 0, 0)
+            elif snake_random == 10:
+                self.body_color = (0, max(0, min(255, body_green)), 0)
+                self.head_color = (0, max(0, min(255, head_green)), 0)
+            elif snake_random == 15:
+                self.body_color = (0, 0, max(0, min(255, body_blue)))
+                self.head_color = (0, 0, max(0, min(255, head_blue)))
             self.food = self.create_food()
         else:
             self.snake.pop()
@@ -100,7 +116,7 @@ class SnakeGame:
 
         pygame.draw.rect(self.screen, BAR_COLOR, (0, 0, WIDTH, BAR_HEIGHT))
         text_score = self.font_points.render(
-            f"Score: {self.score}  |  Best: {self.best_score}",
+            f"Score: {self.score}  |  Best: {self.best_score}  |  head: {self.head_color}  |  body: {self.body_color}",
             True,
             TEXT_COLOR,
         )
@@ -118,8 +134,8 @@ class SnakeGame:
             BIT_SIZE // 2 - 2,
         )
         for order, (x, y) in enumerate(self.snake):
-            color = head_color if order == 0 else body_color
-            pygame.draw.rect(self.screen, color, (x, y, BIT_SIZE, BIT_SIZE))
+            color = self.head_color if order == 0 else self.body_color
+            pygame.draw.rect(self.screen, color, (x, y + BAR_HEIGHT, BIT_SIZE, BIT_SIZE))
 
         if self.game_over:
             title = self.font_title.render("GAME OVER", True, FOOD_COLOR)
@@ -158,10 +174,12 @@ class SnakeGame:
         self.direction = "right"
         self.next_direction = "right"
         self.game_over = False
+        self.body_color = body_color
+        self.head_color = head_color
         self.food= self.create_food()
 
     def create_food(self) -> tuple[int, int]:
-
+        
         columns = WIDTH // BIT_SIZE
         rows = HEIGHT // BIT_SIZE
         occupied = set(self.snake)
@@ -172,6 +190,7 @@ class SnakeGame:
             if (x * BIT_SIZE, y * BIT_SIZE) not in occupied
             ]
         return random.choice(free_spaces) if free_spaces else (0, 0)
+
     
 
 def main():
