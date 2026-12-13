@@ -1,11 +1,21 @@
+"""Jednoducha hra Snake vytvorena pomoci knihovny Pygame.
+
+Okno je rozdelene na horni stavovy pruh a hraci plochu. Kazdy herni krok
+presune hlavu hada o jednu dlazdicovou bunku.
+"""
+
 import pygame
 import random
 
+
+# Rozmery hraciho okna. Hra pouziva pevnou velikost jedne bunky.
 WIDTH = 720
 HEIGHT = 480
 BAR_HEIGHT = 52
 FPS = 10
 BIT_SIZE = 20
+
+# RGB barvy pouzite pri vykreslovani.
 FOOD_COLOR = (243, 139, 168)
 TEXT_COLOR = (205, 214, 244)
 bg_color = (30, 10, 30)
@@ -13,8 +23,12 @@ BAR_COLOR = (24, 24, 37)
 body_color = (200, 0, 0)
 head_color = (220, 0, 0)
 
+
 class SnakeGame:
+    """Spravuje stav hry, vstupy, pohyb, kolize a vykreslovani."""
+
     def __init__(self) -> None:
+        """Inicializuje Pygame, okno, pismo, casovac a prvni hru."""
         pygame.init()
         pygame.display.set_caption("Snake - Pygame")
 
@@ -29,6 +43,7 @@ class SnakeGame:
         self.font_points = pygame.font.SysFont("Segoe UI", 19, bold=True)
 
     def change_direction(self, new_direction: str) -> None:
+        """Nastavi novy smer, pokud by neposlel hada rovnou do jeho tela."""
         opposite_directions = {
             "up": "down",
             "down": "up",
@@ -39,7 +54,7 @@ class SnakeGame:
             self.next_direction = new_direction
 
     def get_input(self) -> None:
-        """Zpracuje vstupy z klávesnice a zavření okna."""
+        """Zpracuje zavreni okna, klavesy pohybu a restart po Game Over."""
         direction_keys = {
             pygame.K_UP: "up",
             pygame.K_w: "up",
@@ -63,11 +78,13 @@ class SnakeGame:
                     self.new_game()
 
     def step(self) -> None:
+        """Provede jeden herni krok: pohyb, test kolizi a sebrani jidla."""
         if self.game_over:
             return
         self.direction = self.next_direction
         head_x, head_y = self.snake[0]
 
+        # Presmerovani smeru na posun souradnic o jednu dlazdicovou bunku.
         moves = {
             "up": (0, -BIT_SIZE),
             "down": (0, BIT_SIZE),
@@ -77,6 +94,7 @@ class SnakeGame:
         move_x, move_y = moves[self.direction]
         new_head = (head_x + move_x, head_y + move_y)
 
+        # Hada zastavi kolize se stenou nebo jeho vlastnim telem.
         collision_wall = not (0 <= new_head[0] < WIDTH and 0 <= new_head[1] < HEIGHT)
         grows = new_head == self.food
         body_for_check = self.snake if grows else self.snake[:-1]
@@ -89,9 +107,12 @@ class SnakeGame:
         self.snake.insert(0, new_head)
 
         if grows:
+            # Pochazeni jidla zvysi skore. Had si pri tomto kroku ponecha ocas.
             self.score += 1
             if self.score > self.best_score:
                 self.best_score = self.score
+
+            # Pri dosazeni urcitych nahodnych hodnot se meni barva hada.
             body_red = 200 + random.randint(-5, 5) * self.score
             head_red = 220 + random.randint(-5, 5) * self.score
             body_blue = 200 + random.randint(-5, 5) * self.score
@@ -110,8 +131,11 @@ class SnakeGame:
                 self.head_color = (0, 0, max(0, min(255, head_blue)))
             self.food = self.create_food()
         else:
+            # Bez jidla se posledni segment odebere, aby se had neposouval do delky.
             self.snake.pop()
+
     def draw(self) -> None:
+        """Nakresli stavovy pruh, jidlo, hada a popis Game Over."""
         self.screen.fill(bg_color)
 
         pygame.draw.rect(self.screen, BAR_COLOR, (0, 0, WIDTH, BAR_HEIGHT))
@@ -150,8 +174,8 @@ class SnakeGame:
         
         pygame.display.flip()
 
-
     def run(self) -> None:
+        """Spusti hlavni herni smycku a po jejim ukonceni zavre Pygame."""
         try:
             while self.running:
                 self.get_input()
@@ -162,6 +186,7 @@ class SnakeGame:
             pygame.quit()
     
     def new_game(self) -> None:
+        """Obnovi pocatecni hada, skore, smer, barvy a pozici jidla."""
         default_x = WIDTH // 2
         default_y = HEIGHT // 2
 
@@ -179,7 +204,7 @@ class SnakeGame:
         self.food= self.create_food()
 
     def create_food(self) -> tuple[int, int]:
-        
+        """Vybere nahodne volna policko mimo tele hada; vrati jeho pixelove souradnice."""
         columns = WIDTH // BIT_SIZE
         rows = HEIGHT // BIT_SIZE
         occupied = set(self.snake)
@@ -188,12 +213,12 @@ class SnakeGame:
             for x in range(columns)
             for y in range(rows)
             if (x * BIT_SIZE, y * BIT_SIZE) not in occupied
-            ]
+        ]
         return random.choice(free_spaces) if free_spaces else (0, 0)
 
-    
 
-def main():
+def main() -> None:
+    """Vytvori instanci hry a spusti hlavni smycku."""
     game = SnakeGame()
     game.run()
 
